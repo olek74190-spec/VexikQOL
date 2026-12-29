@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>QoL_Plugin</AssemblyName>
+    <RootNamespace>QoLPlugin</RootNamespace>
+    <Version>0.2.0</Version>
+    <Nullable>enable</Nullable>
+    <LangVersion>10.0</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+
+    <!--
+      Puste  = referencje kompilacyjne Unity 2021.3 z NuGet (domyślnie, bez instalacji Unity).
+      Ścieżka = katalog z bibliotekami UnityEngine*.dll docelowej gry, np.:
+        dotnet build -p:UnityManagedDir=C:\gra\Managed
+    -->
+    <LemonLibDir Condition="'$(LemonLibDir)' == '' and Exists('..\GameLibs\MelonLoader.dll') and Exists('..\GameLibs\0Harmony.dll')">$(MSBuildProjectDirectory)\..\GameLibs</LemonLibDir>
+    <LemonLibDir Condition="'$(LemonLibDir)' == ''">$(MSBuildProjectDirectory)\..\Tools\LemonLoader-0.6.5.1\MelonLoader\net8</LemonLibDir>
+    <UnityManagedDir Condition="'$(UnityManagedDir)' == '' and Exists('..\GameLibs\Il2CppAssemblies\UnityEngine.CoreModule.dll')">$(MSBuildProjectDirectory)\..\GameLibs\Il2CppAssemblies</UnityManagedDir>
+    <UnityUiPackageVersion>2020.3.21</UnityUiPackageVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="src\Mock\**\*.cs;src\PluginBehaviour.cs" />
+    <Reference Include="MelonLoader"><HintPath>$(LemonLibDir)\MelonLoader.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(LemonLibDir)\0Harmony.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UnityManagedDir)' == ''">
+    <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" IncludeAssets="compile" PrivateAssets="all" />
+    <!-- Pakiet UI nie deklaruje TFM, więc jest tylko pobierany, a DLL wskazujemy jawnie. -->
+    <PackageDownload Include="Unity3D.UnityEngine.UI" Version="[$(UnityUiPackageVersion)]" />
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$([MSBuild]::EnsureTrailingSlash('$(NuGetPackageRoot)'))unity3d.unityengine.ui\$(UnityUiPackageVersion)\lib\UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UnityManagedDir)' != ''">
+    <Reference Include="$(LemonLibDir)\Il2CppInterop.Runtime.dll;$(UnityManagedDir)\Il2Cppmscorlib.dll" Private="false" />
+    <Reference Include="$(UnityManagedDir)\UnityEngine*.dll">
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>
